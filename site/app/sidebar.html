@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deckhand</title>
+<style>
+:root{--bg:#FFFFFF;--soft:#FFF0E8;--soft2:#FFE6D8;--line:#F0D9CC;--line2:#E2C2AF;--ink:#1E1740;--body:#4A4170;--mute:#6F6590;--acc:#FF7A59;--acc-t:#C2410C;--on-acc:#1E1740;--ok:#1F7A4D;--bad:#B42318;--r:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--body);font:400 13px/1.45 "Albert Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding:14px 14px 28px}
+h1{font:700 15px/1.2 "Red Hat Display",system-ui,sans-serif;color:var(--ink);letter-spacing:-.01em}
+h2{font:700 13px/1.3 "Red Hat Display",system-ui,sans-serif;color:var(--ink);margin:14px 0 6px}
+p{margin:6px 0}
+a{color:var(--acc-t)}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:7px}
+.mark{width:18px;height:18px;border-radius:5px;background:var(--acc);position:relative}
+.mark::after{content:"";position:absolute;left:4px;right:4px;top:5px;height:2px;background:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.link{background:none;border:0;color:var(--acc-t);text-decoration:underline;padding:2px 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:var(--r);padding:3px;gap:3px;margin-bottom:10px}
+.seg button{border:0;background:none;border-radius:6px;padding:6px 4px;color:var(--body);font-weight:600}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(30,23,64,.12)}
+label{display:block;font-weight:600;color:var(--ink);margin:10px 0 4px}
+.hint{color:var(--mute);font-size:12px}
+input[type=text],input[type=password],input[type=number],input[type=url],select,textarea{width:100%;border:1px solid var(--line2);border-radius:6px;background:#fff;padding:7px 8px}
+textarea{resize:vertical;min-height:70px;line-height:1.4}
+#source{min-height:190px;font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.check{display:flex;gap:7px;align-items:center;font-weight:500;margin-top:10px;color:var(--body)}
+.check input{width:auto}
+.btn{display:block;width:100%;border:0;border-radius:var(--r);padding:10px 12px;font-weight:700;background:var(--acc);color:var(--on-acc);margin-top:12px}
+.btn:hover{filter:brightness(1.04)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn2{display:block;width:100%;border:1px solid var(--line2);border-radius:var(--r);padding:9px 12px;font-weight:600;background:#fff;margin-top:8px}
+.small{border:1px solid var(--line2);background:#fff;border-radius:6px;padding:3px 7px;font-size:12px}
+.msg{margin-top:10px;padding:8px 10px;border-radius:6px;font-size:12.5px}
+.msg.err{background:#FEF3F2;color:var(--bad);border:1px solid #FDA29B}
+.msg.ok{background:#ECFDF3;color:var(--ok);border:1px solid #A6F4C5}
+.msg.info{background:var(--soft);color:var(--body)}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:9px;margin-top:8px;background:#fff}
+.card-head{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.num{font:600 11px/1 "Geist Mono",ui-monospace,monospace;color:var(--acc-t);background:var(--soft);border-radius:4px;padding:4px 5px}
+.card-head select{flex:1;padding:4px 6px}
+.card label{font-size:12px;margin:6px 0 3px}
+.card textarea{min-height:58px}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--mute);font-size:12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.syntax{background:var(--soft);border-radius:6px;padding:8px;margin-top:8px;font-size:12px}
+.syntax code{font-family:"Geist Mono",ui-monospace,monospace;font-size:11.5px;color:var(--ink)}
+.syntax li{margin:3px 0 3px 16px}
+.radio{display:flex;gap:7px;align-items:flex-start;font-weight:500;margin:6px 0;color:var(--body)}
+.radio input{margin-top:2px}
+.foot{margin-top:18px;color:var(--mute);font-size:11.5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><h1>Deckhand</h1></div>
+  <button class="link" id="to-settings" type="button">Settings</button>
+</header>
+
+<!-- 1. Your notes -->
+<section id="view-start">
+  <div class="seg" role="group" aria-label="What you're starting from">
+    <button type="button" data-mode="outline" aria-pressed="true">Outline</button>
+    <button type="button" data-mode="notes" aria-pressed="false">Notes</button>
+    <button type="button" data-mode="doc" aria-pressed="false">Google Doc</button>
+  </div>
+  <p class="hint" id="mode-hint"></p>
+
+  <div id="text-box">
+    <label for="source" id="source-label">Your outline</label>
+    <textarea id="source" spellcheck="true"></textarea>
+  </div>
+  <div id="doc-box" hidden>
+    <label for="doc-url">Link to the Google Doc</label>
+    <input type="url" id="doc-url" placeholder="https://docs.google.com/document/d/...">
+    <p class="hint">Deckhand reads the Doc's text once, to draft the slides. It doesn't change the Doc.</p>
+  </div>
+
+  <details id="syntax" class="syntax-wrap" open>
+    <summary>How to write an outline</summary>
+    <div class="syntax">
+      <ul>
+        <li>First line: the deck title. Add a subtitle after <code>|</code>.</li>
+        <li>A line without a dash starts a new slide.</li>
+        <li><code>- </code> adds a point. Indent it for a sub-point.</li>
+        <li>A line with only <code>|</code> splits the points into two columns.</li>
+        <li><code>&gt; </code> makes a quote slide. Add who said it after <code>--</code>.</li>
+        <li><code>Notes:</code> adds speaker notes to the slide above.</li>
+        <li>A slide with no points becomes a section divider.</li>
+      </ul>
+    </div>
+  </details>
+
+  <div id="ai-options" hidden>
+    <div class="row">
+      <div>
+        <label for="count">Slides</label>
+        <select id="count">
+          <option value="0">As many as fit</option>
+          <option value="5">About 5</option>
+          <option value="8">About 8</option>
+          <option value="12">About 12</option>
+          <option value="20">About 20</option>
+        </select>
+      </div>
+    </div>
+    <label for="audience">Who it's for <span class="hint">(optional)</span></label>
+    <input type="text" id="audience" maxlength="120" placeholder="e.g. Year 9 science, the board">
+    <label class="check"><input type="checkbox" id="speaker-notes" checked> Write speaker notes</label>
+    <p class="hint" id="ai-line"></p>
+  </div>
+
+  <button class="btn" id="draft" type="button">Show the slides</button>
+  <div id="start-msg" role="status" aria-live="polite"></div>
+</section>
+
+<!-- 2. Check the slides -->
+<section id="view-review" hidden>
+  <button class="link" id="back-start" type="button">&larr; Back to your notes</button>
+  <h2>Check the slides</h2>
+  <p class="hint">Nothing is in your deck yet. Change anything here, or after building, in the deck itself.</p>
+  <label for="deck-title">Deck title</label>
+  <input type="text" id="deck-title" maxlength="200">
+  <label for="deck-subtitle">Subtitle</label>
+  <input type="text" id="deck-subtitle" maxlength="200">
+  <label class="check"><input type="checkbox" id="title-slide" checked> Start with a title slide</label>
+  <div id="cards"></div>
+  <button class="btn2" id="add-slide" type="button">Add a slide</button>
+
+  <h2>Where should they go?</h2>
+  <label class="radio"><input type="radio" name="where" value="here" checked> <span>At the end of this deck</span></label>
+  <label class="radio"><input type="radio" name="where" value="new"> <span>In a new deck in your Drive</span></label>
+  <button class="btn" id="build" type="button">Build the slides</button>
+  <div id="review-msg" role="status" aria-live="polite"></div>
+</section>
+
+<!-- 3. Done -->
+<section id="view-done" hidden>
+  <div class="msg ok" id="done-line" role="status"></div>
+  <p id="done-detail"></p>
+  <a id="done-link" href="#" target="_blank" rel="noopener" hidden>Open the new deck</a>
+  <button class="btn2" id="back-review" type="button">Back to the slides</button>
+  <button class="btn2" id="start-again" type="button">Start a new deck</button>
+</section>
+
+<!-- Settings -->
+<section id="view-settings" hidden>
+  <button class="link" id="back-from-settings" type="button">&larr; Back</button>
+  <h2>Settings</h2>
+  <p class="hint">Outlines need no key. To draft slides from rough notes or a Doc, add your own API key. It's kept in your Google account's private script storage and never shown again.</p>
+  <label>AI to use</label>
+  <label class="radio"><input type="radio" name="provider" value="anthropic"> <span>Claude, by Anthropic</span></label>
+  <label class="radio"><input type="radio" name="provider" value="openai"> <span>OpenAI</span></label>
+
+  <div id="anthropic-box">
+    <label for="anthropic-key">Claude API key</label>
+    <input type="password" id="anthropic-key" autocomplete="off" placeholder="sk-ant-...">
+    <p class="hint" id="anthropic-key-state"></p>
+    <label for="anthropic-model">Model</label>
+    <input type="text" id="anthropic-model" maxlength="80">
+  </div>
+  <div id="openai-box">
+    <label for="openai-key">OpenAI API key</label>
+    <input type="password" id="openai-key" autocomplete="off" placeholder="sk-...">
+    <p class="hint" id="openai-key-state"></p>
+    <label for="openai-model">Model</label>
+    <input type="text" id="openai-model" maxlength="80" placeholder="e.g. gpt-4o-mini">
+  </div>
+
+  <label for="limit">Drafts each month</label>
+  <input type="number" id="limit" min="1" max="10000" step="1">
+  <p class="hint" id="usage-line"></p>
+  <button class="btn" id="save-settings" type="button">Save settings</button>
+  <div id="settings-msg" role="status" aria-live="polite"></div>
+  <p class="foot">Deckhand <span id="version"></span> · <a href="https://github.com/amancollective/deckhand" target="_blank" rel="noopener">Help and source</a></p>
+</section>
+
+<script>
+(function () {
+  'use strict';
+  var KINDS = [['bullets', 'Title and points'], ['section', 'Section divider'], ['columns', 'Two columns'], ['quote', 'Quote'], ['statement', 'One big sentence']];
+  var HINTS = {
+    outline: 'Type or paste an outline. Deckhand turns it into slides exactly as written, with no AI and no key.',
+    notes: 'Paste rough notes, a lesson plan or an essay. Your AI key drafts the slides, and you check them before anything is added.',
+    doc: 'Draft slides from a Google Doc you can open. Your AI key drafts them, and you check them first.'
+  };
+  var state = { mode: 'outline', outline: null, settings: null, used: 0, lastView: 'view-start' };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function call(name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var g = window.google && window.google.script && window.google.script.run;
+      if (g) {
+        var r = g.withSuccessHandler(resolve).withFailureHandler(reject);
+        r[name].apply(r, args);
+      } else if (window.parent !== window && window.parent.DeckhandDemo) {
+        window.parent.DeckhandDemo.call(name, args).then(resolve, reject);
+      } else {
+        reject(new Error('Open Deckhand from its menu in Google Slides.'));
+      }
+    });
+  }
+
+  function errText(e) {
+    var m = (e && e.message) || String(e || 'Something went wrong.');
+    return m.replace(/^(Exception|Error|ScriptError):\s*/, '');
+  }
+
+  function say(where, kind, text) {
+    var box = $(where);
+    box.replaceChildren();
+    if (!text) return;
+    var d = document.createElement('div');
+    d.className = 'msg ' + kind;
+    d.textContent = text;
+    box.appendChild(d);
+  }
+
+  function show(id) {
+    ['view-start', 'view-review', 'view-done', 'view-settings'].forEach(function (v) { $(v).hidden = v !== id; });
+    if (id !== 'view-settings') state.lastView = id;
+    window.scrollTo(0, 0);
+  }
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem('deckhand.' + k); localStorage.setItem('deckhand.' + k, v); } catch (err) { return null; } }
+
+  /* ---------- start ---------- */
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.mode === mode)); });
+    $('mode-hint').textContent = HINTS[mode];
+    $('text-box').hidden = mode === 'doc';
+    $('doc-box').hidden = mode !== 'doc';
+    $('syntax').hidden = mode !== 'outline';
+    $('ai-options').hidden = mode === 'outline';
+    $('source-label').textContent = mode === 'outline' ? 'Your outline' : 'Your notes';
+    $('source').value = store('text.' + mode) || '';
+    $('source').placeholder = mode === 'outline'
+      ? 'Photosynthesis | Year 9 science\nWhat plants need\n- Light\n- Water\n- Carbon dioxide\n> Plants make food from sunlight'
+      : 'Paste notes, a lesson plan or an essay...';
+    $('draft').textContent = mode === 'outline' ? 'Show the slides' : 'Draft the slides';
+    aiLine();
+    say('start-msg', '', '');
+  }
+
+  function aiLine() {
+    var s = state.settings;
+    if (!s) return;
+    var name = s.provider === 'anthropic' ? 'Claude' : 'OpenAI';
+    var has = s.provider === 'anthropic' ? s.hasAnthropicKey : s.hasOpenaiKey;
+    $('ai-line').textContent = has
+      ? 'Uses your ' + name + ' key. ' + state.used + ' of ' + s.monthlyLimit + ' drafts used this month.'
+      : 'Add your ' + name + ' key in Settings first, or use Outline, which needs no key.';
+  }
+
+  async function draft() {
+    var btn = $('draft');
+    btn.disabled = true;
+    btn.textContent = state.mode === 'outline' ? 'Reading...' : 'Drafting, this can take a minute...';
+    say('start-msg', '', '');
+    try {
+      var res = await call('draftOutline', {
+        mode: state.mode,
+        text: $('source').value,
+        docUrl: $('doc-url').value.trim(),
+        slideCount: Number($('count').value),
+        audience: $('audience').value,
+        speakerNotes: $('speaker-notes').checked
+      });
+      state.outline = res.outline;
+      if (res.usedAi) state.used += 1;
+      renderReview();
+      show('view-review');
+      if (res.usedAi) say('review-msg', 'info', 'Drafted from your notes. Check every slide: the AI can get things wrong.');
+      else say('review-msg', '', '');
+    } catch (e) {
+      say('start-msg', 'err', errText(e));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = state.mode === 'outline' ? 'Show the slides' : 'Draft the slides';
+      aiLine();
+    }
+  }
+
+  /* ---------- review ---------- */
+  function linesToPoints(text) {
+    return String(text).split('\n').map(function (l) {
+      var sub = /^(\t| {2,})/.test(l);
+      return { text: l.trim().replace(/^(?:[-*\u2022]|\d{1,2}[.)])\s+/, ''), sub: sub };
+    }).filter(function (p) { return p.text; });
+  }
+  function pointsToLines(points) {
+    return (points || []).map(function (p) { return (p.sub ? '  ' : '') + p.text; }).join('\n');
+  }
+
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), attrs[k]);
+      else if (k === 'value') n.value = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+
+  function field(i, label, key, multi, value) {
+    var id = 's' + i + '-' + key;
+    var input = multi ? el('textarea', { id: id, value: value }) : el('input', { type: 'text', id: id, maxlength: '400', value: value });
+    input.addEventListener('input', function () {
+      var s = state.outline.slides[i];
+      if (key === 'bullets' || key === 'right') s[key] = linesToPoints(input.value);
+      else s[key] = input.value;
+      updateBuildButton();
+    });
+    return [el('label', { for: id, text: label }), input];
+  }
+
+  function card(s, i) {
+    var n = state.outline.slides.length;
+    var kind = el('select', { 'aria-label': 'Slide ' + (i + 1) + ' layout', onchange: function () {
+      s.kind = kind.value;
+      if (s.kind === 'quote' && !s.quote) s.quote = s.title;
+      renderCards();
+    } }, KINDS.map(function (k) { return el('option', { value: k[0], text: k[1] }); }));
+    kind.value = s.kind;
+    var head = el('div', { class: 'card-head' }, [
+      el('span', { class: 'num', text: String(i + 1 + ($('title-slide').checked && state.outline.title ? 1 : 0)) }),
+      kind,
+      el('button', { type: 'button', class: 'small', 'aria-label': 'Move slide ' + (i + 1) + ' up', text: '\u2191', onclick: function () { move(i, -1); } }),
+      el('button', { type: 'button', class: 'small', 'aria-label': 'Move slide ' + (i + 1) + ' down', text: '\u2193', onclick: function () { move(i, 1); } }),
+      el('button', { type: 'button', class: 'small', 'aria-label': 'Remove slide ' + (i + 1), text: '\u2715', onclick: function () { state.outline.slides.splice(i, 1); renderCards(); } })
+    ]);
+    head.children[2].disabled = i === 0;
+    head.children[3].disabled = i === n - 1;
+    var body = [];
+    if (s.kind === 'quote') {
+      body = body.concat(field(i, 'Quote', 'quote', true, s.quote), field(i, 'Who said it', 'by', false, s.by));
+    } else {
+      body = body.concat(field(i, s.kind === 'statement' ? 'The sentence' : 'Title', 'title', s.kind === 'statement', s.title));
+      if (s.kind === 'bullets') body = body.concat(field(i, 'Points, one a line (indent for a sub-point)', 'bullets', true, pointsToLines(s.bullets)));
+      if (s.kind === 'columns') {
+        var l = field(i, 'Left', 'bullets', true, pointsToLines(s.bullets));
+        var r = field(i, 'Right', 'right', true, pointsToLines(s.right));
+        body.push(el('div', { class: 'cols' }, [el('div', {}, l), el('div', {}, r)]));
+      }
+    }
+    var notes = field(i, 'Speaker notes', 'notes', true, s.notes || '');
+    var det = el('details', {}, [el('summary', { text: s.notes ? 'Speaker notes' : 'Add speaker notes' })].concat(notes));
+    if (s.notes) det.open = false;
+    return el('div', { class: 'card' }, [head].concat(body, [det]));
+  }
+
+  function move(i, by) {
+    var a = state.outline.slides;
+    var j = i + by;
+    if (j < 0 || j >= a.length) return;
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+    renderCards();
+  }
+
+  function renderCards() {
+    $('cards').replaceChildren.apply($('cards'), state.outline.slides.map(card));
+    updateBuildButton();
+  }
+
+  function slideCount() {
+    var filled = state.outline.slides.filter(function (s) {
+      return (s.title || '').trim() || (s.quote || '').trim() || (s.bullets || []).length;
+    }).length;
+    return filled + ($('title-slide').checked && $('deck-title').value.trim() ? 1 : 0);
+  }
+
+  function updateBuildButton() {
+    var n = slideCount();
+    $('build').textContent = n === 1 ? 'Build 1 slide' : 'Build ' + n + ' slides';
+    $('build').disabled = n === 0;
+  }
+
+  function renderReview() {
+    var o = state.outline;
+    $('deck-title').value = o.title || '';
+    $('deck-subtitle').value = o.subtitle || '';
+    renderCards();
+  }
+
+  async function build() {
+    var btn = $('build');
+    btn.disabled = true;
+    btn.textContent = 'Building...';
+    say('review-msg', '', '');
+    var where = document.querySelector('input[name=where]:checked').value;
+    var outline = Object.assign({}, state.outline, { title: $('deck-title').value, subtitle: $('deck-subtitle').value });
+    try {
+      var res = await call('buildSlides', outline, { where: where, titleSlide: $('title-slide').checked });
+      $('done-line').textContent = res.where === 'new'
+        ? (res.count === 1 ? '1 slide is' : res.count + ' slides are') + ' in a new deck, \u201C' + res.name + '\u201D.'
+        : (res.count === 1 ? '1 slide was' : res.count + ' slides were') + ' added to the end of this deck.';
+      $('done-detail').textContent = 'They use your theme\'s layouts, so everything stays editable. Use Undo in Slides if you want them gone.';
+      $('done-link').hidden = !res.url;
+      if (res.url) $('done-link').href = res.url;
+      show('view-done');
+    } catch (e) {
+      say('review-msg', 'err', errText(e));
+    } finally {
+      btn.disabled = false;
+      updateBuildButton();
+    }
+  }
+
+  /* ---------- settings ---------- */
+  function fillSettings() {
+    var s = state.settings;
+    document.querySelectorAll('input[name=provider]').forEach(function (r) { r.checked = r.value === s.provider; });
+    $('anthropic-model').value = s.anthropicModel || '';
+    $('openai-model').value = s.openaiModel || '';
+    $('limit').value = s.monthlyLimit;
+    $('anthropic-key').value = '';
+    $('openai-key').value = '';
+    $('anthropic-key-state').replaceChildren(keyState('anthropic', s.hasAnthropicKey));
+    $('openai-key-state').replaceChildren(keyState('openai', s.hasOpenaiKey));
+    $('usage-line').textContent = state.used + ' used this month. Deckhand stops drafting at this number, so a mistake can\'t run up a bill.';
+    providerBoxes();
+  }
+
+  function keyState(p, has) {
+    if (!has) return document.createTextNode(p === 'anthropic' ? 'Get one at console.anthropic.com.' : 'Get one at platform.openai.com.');
+    var span = el('span', { text: 'A key is saved. ' });
+    span.appendChild(el('button', { type: 'button', class: 'link', text: 'Remove it', onclick: function () { saveSettings([p]); } }));
+    return span;
+  }
+
+  function providerBoxes() {
+    var p = (document.querySelector('input[name=provider]:checked') || {}).value || 'anthropic';
+    $('anthropic-box').hidden = p !== 'anthropic';
+    $('openai-box').hidden = p !== 'openai';
+  }
+
+  async function saveSettings(clearKeys) {
+    var btn = $('save-settings');
+    btn.disabled = true;
+    say('settings-msg', '', '');
+    try {
+      var input = clearKeys ? { clearKeys: clearKeys } : {
+        provider: (document.querySelector('input[name=provider]:checked') || {}).value,
+        anthropicModel: $('anthropic-model').value,
+        openaiModel: $('openai-model').value,
+        monthlyLimit: Number($('limit').value),
+        anthropicKey: $('anthropic-key').value,
+        openaiKey: $('openai-key').value
+      };
+      var st = await call('saveSettings', input);
+      apply(st);
+      fillSettings();
+      say('settings-msg', 'ok', clearKeys ? 'The key was removed.' : 'Saved.');
+    } catch (e) {
+      say('settings-msg', 'err', errText(e));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function apply(st) {
+    state.settings = st.settings;
+    state.used = st.used;
+    $('version').textContent = st.version;
+    aiLine();
+  }
+
+  /* ---------- wire up ---------- */
+  document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.mode); }); });
+  $('source').addEventListener('input', function () { store('text.' + state.mode, $('source').value); });
+  $('draft').addEventListener('click', draft);
+  $('back-start').addEventListener('click', function () { show('view-start'); });
+  $('add-slide').addEventListener('click', function () {
+    state.outline.slides.push({ kind: 'bullets', title: '', bullets: [], right: [], quote: '', by: '', notes: '' });
+    renderCards();
+    var cards = $('cards').querySelectorAll('.card');
+    var last = cards[cards.length - 1];
+    if (last) last.querySelector('input,textarea').focus();
+  });
+  $('title-slide').addEventListener('change', renderCards);
+  $('deck-title').addEventListener('input', function () { state.outline.title = $('deck-title').value; updateBuildButton(); });
+  $('deck-subtitle').addEventListener('input', function () { state.outline.subtitle = $('deck-subtitle').value; });
+  $('build').addEventListener('click', build);
+  $('back-review').addEventListener('click', function () { show('view-review'); });
+  $('start-again').addEventListener('click', function () { state.outline = null; show('view-start'); });
+  $('to-settings').addEventListener('click', function () { if (state.settings) fillSettings(); show('view-settings'); });
+  $('back-from-settings').addEventListener('click', function () { show(state.lastView); });
+  document.querySelectorAll('input[name=provider]').forEach(function (r) { r.addEventListener('change', providerBoxes); });
+  $('save-settings').addEventListener('click', function () { saveSettings(null); });
+
+  setMode('outline');
+  call('getState').then(apply).catch(function (e) { say('start-msg', 'err', errText(e)); });
+})();
+</script>
+</body>
+</html>

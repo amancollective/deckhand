@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Deckhand demo</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="bar">
+  <a href="../" class="home"><img src="../logo.svg" alt="Deckhand" width="118" height="34"></a>
+  <p class="bar-note">Demo: a pretend slides editor with the real Deckhand sidebar. Nothing leaves this page.</p>
+  <a class="btn small" href="../#install">Install it</a>
+</header>
+<main class="editor">
+  <section class="deck" aria-label="Pretend slides editor">
+    <div class="deck-head">
+      <h1 id="deck-name">My lesson</h1>
+      <div class="deck-tabs" id="deck-tabs" role="tablist" aria-label="Decks"></div>
+    </div>
+    <div class="deck-body">
+      <ol class="thumbs" id="thumbs" aria-label="Slides"></ol>
+      <div class="stage">
+        <div class="slide" id="stage" aria-live="polite"></div>
+        <div class="notes"><span class="notes-label">Speaker notes</span><p id="stage-notes"></p></div>
+      </div>
+    </div>
+  </section>
+  <aside class="sidebar" aria-label="Deckhand sidebar">
+    <div class="sidebar-head">Deckhand<span class="x" aria-hidden="true">&times;</span></div>
+    <iframe id="sidebar" title="Deckhand sidebar"></iframe>
+  </aside>
+</main>
+<script src="demo.js"></script>
+<script src="code.js"></script>
+<script src="demo-start.js"></script>
+</body>
+</html>

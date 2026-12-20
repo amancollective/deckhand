@@ -1,0 +1,30 @@
+@font-face { font-family: 'Albert Sans'; src: url('fonts/albert-sans.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Red Hat Display'; src: url('fonts/red-hat-display.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --night: #120E26; --night2: #1C1739; --line: #2A2350; --cream: #FFF3EC; --lilac: #C9C1E4; --mute: #9089B3; --acc: #FF7A59; --acc-t: #FF9D82; --peach: #FFF0E8; --ink: #1E1740; --body: #4A4170; --deep: #C2410C; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--night); color: var(--lilac); font: 17px/1.6 'Albert Sans', system-ui, sans-serif; }
+a { color: var(--acc-t); text-underline-offset: 3px; }
+h1, h2 { font-family: 'Red Hat Display', system-ui, sans-serif; color: var(--cream); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 14px; }
+h1 { font-size: clamp(36px, 5vw, 60px); font-weight: 600; max-width: 15em; }
+h2 { font-size: 30px; font-weight: 600; }
+code { font-family: 'Geist Mono', ui-monospace, monospace; font-size: .86em; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1120px; margin: 0 auto; padding: 22px 24px; }
+.top nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.top nav a { color: var(--cream); text-decoration: none; font-weight: 600; }
+.logo { height: 34px; width: auto; }
+main { max-width: 1120px; margin: 0 auto; padding: 0 24px 40px; }
+.hero { padding: 36px 0 20px; }
+.hero > p { max-width: 38em; font-size: 19px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 34px; }
+.btn { display: inline-flex; align-items: center; padding: 12px 20px; border-radius: 10px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); color: var(--cream); }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: var(--ink); }
+.shot { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 40px 90px -40px rgba(0,0,0,.8); }
+.light { background: var(--peach); color: var(--body); border-radius: 18px; padding: 34px; margin: 40px 0; }
+.light h2 { color: var(--ink); }
+.light a { color: var(--deep); }
+ul.feats { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 30px; }
+ul.feats b { color: var(--ink); display: block; font-family: 'Red Hat Display', sans-serif; font-size: 18px; }
+pre { background: var(--night2); color: var(--cream); border: 1px solid var(--line); padding: 16px 18px; border-radius: 12px; overflow: auto; font: 14px/1.6 'Geist Mono', monospace; }
+ol.steps { padding-left: 22px; } ol.steps li { margin: 6px 0; }
+.foot { max-width: 1120px; margin: 0 auto; padding: 24px; color: var(--mute); font-size: 14px; border-top: 1px solid var(--line); }

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deckhand: turn your notes into a Google Slides deck</title>
+  <meta name="description" content="Deckhand runs inside Google Slides. Paste an outline, rough notes or a Google Doc and get ordinary, editable slides in your deck's own theme, with speaker notes. Free and open source.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+  <header class="top">
+    <img src="logo-on-dark.svg" alt="Deckhand" class="logo" width="118" height="34">
+    <nav><a href="app/">Try the demo</a><a href="#install">Install</a><a href="https://github.com/amancollective/deckhand">GitHub</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Turn your notes into a Google Slides deck in a minute.</h1>
+      <p>Writing the lesson or the plan is the real work. Then the slides take the evening: dragging boxes, picking layouts, fixing fonts. Deckhand works inside Google Slides and does the layout, so you get an ordinary deck in your own theme, ready to edit.</p>
+      <p class="cta"><a class="btn primary" href="app/">Try the demo</a><a class="btn" href="#install">Install it</a></p>
+      <img class="shot" src="example.png" alt="A slides editor with the Deckhand sidebar open: a photosynthesis outline turned into slides, with the points slide 'What plants need' on screen and its speaker notes underneath." width="1200" height="740">
+    </section>
+    <section class="light">
+      <h2>What it does</h2>
+      <ul class="feats">
+        <li><b>Outlines, no AI needed</b>Type an outline with titles and dashes. Deckhand builds it exactly as written, with no key and nothing sent anywhere.</li>
+        <li><b>Rough notes or a Doc</b>Paste notes or link a Google Doc, and your own Claude or OpenAI key drafts the slides. You check every one before it's built.</li>
+        <li><b>Your theme</b>Slides use your deck's own layouts: title, points, sections, two columns and big quotes. Change the theme later and they follow.</li>
+        <li><b>Speaker notes</b>What to say, written under each slide, from your notes only.</li>
+        <li><b>Fully editable</b>Every title and point is a normal text box. There's nothing to export and no pictures of text.</li>
+        <li><b>A monthly limit</b>Drafts stop at the number you set (100 to start with), so a mistake can't run up a bill.</li>
+      </ul>
+    </section>
+    <section id="install">
+      <h2>Install it in about three minutes</h2>
+      <ol class="steps">
+        <li>Open a Google Slides deck and choose <b>Extensions</b>, then <b>Apps Script</b>.</li>
+        <li>Replace what's in <code>Code.gs</code> with <a href="https://github.com/amancollective/deckhand/blob/main/src/Code.gs">Deckhand's Code.gs</a>.</li>
+        <li>Add an HTML file named <code>Sidebar</code> and paste in <a href="https://github.com/amancollective/deckhand/blob/main/src/Sidebar.html">Sidebar.html</a>.</li>
+        <li>Save, go back to the deck and reload it. A <b>Deckhand</b> menu appears next to Help: choose <b>Open Deckhand</b> and allow access when Google asks.</li>
+      </ol>
+      <p>The <a href="https://github.com/amancollective/deckhand#install-it">README</a> has the details, including what Google's permission screen means and how to use it in every deck.</p>
+    </section>
+    <section class="light">
+      <h2>Want help?</h2>
+      <p>Deckhand is made by Aman Dudeja. To get it set up for your school or team, or a fractional CFO to look at the numbers behind your business, get in touch at <a href="https://amandudeja.com">amandudeja.com</a>.</p>
+    </section>
+  </main>
+  <footer class="foot">Deckhand is open source under the MIT licence. The lesson in the demo is made up. Google Slides, Google Docs, Claude and OpenAI are trademarks of their owners; Deckhand isn't connected with them.</footer>
+</body>
+</html>

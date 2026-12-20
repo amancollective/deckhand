@@ -1,0 +1,32 @@
+{
+  "name": "deckhand",
+  "version": "1.0.0",
+  "description": "Turn your notes into a Google Slides deck. Deckhand runs inside Google Slides: paste an outline, rough notes or a document, and get ordinary, fully editable slides in your deck's own theme, with speaker notes. Outlines work without any AI key; rough notes use your own Claude or OpenAI key.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "author": "Aman Dudeja (https://amandudeja.com)",
+  "homepage": "https://github.com/amancollective/deckhand",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amancollective/deckhand.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amancollective/deckhand/issues"
+  },
+  "keywords": [
+    "google-slides",
+    "apps-script",
+    "presentations",
+    "teachers",
+    "slides",
+    "ai"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "sync": "node scripts/sync-demo.mjs"
+  }
+}

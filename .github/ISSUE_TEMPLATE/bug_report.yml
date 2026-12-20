@@ -1,0 +1,34 @@
+name: Something's broken
+description: Deckhand isn't doing what it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Outlines and notes
+        - AI drafts
+        - Building slides
+        - Themes and layouts
+        - Speaker notes
+        - Installing it
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: What happened
+      description: Say what you pasted (or a short made-up example like it) and what the slides looked like. Never paste your API key. Remove anything private first.
+  - type: input
+    id: setup
+    attributes:
+      label: Browser, device or system
+      placeholder: e.g. school Google Workspace account, personal Gmail, Chrome on a Chromebook
